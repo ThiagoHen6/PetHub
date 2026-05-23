@@ -25,39 +25,37 @@ public class PetService {
         return pets.map(petMapper::toResponse);
     }
 
-    public PetResponseDTO cadastrarPet(PetRequestDTO dto, User user) {
-        Pet p = petMapper.toEntity(dto);
-        p.setUser(user);
-        Pet petSalvo = petRepository.save(p);
+    public PetResponseDTO cadastrarPet(User user, PetRequestDTO dto) {
+        Pet pet = petMapper.toEntity(dto);
+        pet.setUser(user);
+        Pet petSalvo = petRepository.save(pet);
         return petMapper.toResponse(petSalvo);
     }
 
-    public PetResponseDTO atualizarPet(Long petId ,PetRequestDTO dto, User user) {
+    public PetResponseDTO atualizarPet(User user, PetRequestDTO dto, Long petId) {
         Pet petEx = petRepository.findById(petId)
                 .orElseThrow(() -> new RuntimeException("Pet não encontrado"));
-
         if (!petEx.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("Esse pet não é seu");
+            throw new RuntimeException("Este pet não lhe pertence");
         }
 
+        petEx.setPetType(dto.getPetType());
         petEx.setPetName(dto.getPetName());
         petEx.setDescription(dto.getDescription());
         petEx.setAge(dto.getAge());
         petEx.setRace(dto.getRace());
-        petEx.setPetType(dto.getPetType());
-        return petMapper.toResponse(petRepository.save(petEx));
+        Pet petSalvo = petRepository.save(petEx);
+        return petMapper.toResponse(petSalvo);
     }
 
-    public void deletarPet(Long petId, User user) {
+    public void deletarPet(User user, Long petId) {
         Pet petEx = petRepository.findById(petId)
                 .orElseThrow(() -> new RuntimeException("Pet não encontrado"));
-
         if (!petEx.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("Esse pet não é seu");
+            throw new RuntimeException("Este pet não lhe pertence");
         }
 
         petRepository.delete(petEx);
     }
-
 
 }
